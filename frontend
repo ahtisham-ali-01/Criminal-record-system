@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criminal Record Management System</title>
+    <style>
+        :root {
+            --bg-main: #0a0f1d;
+            --bg-card: #111827;
+            --accent-cyan: #00d4ff;
+            --accent-blue: #0072ff;
+            --text-light: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #1f2937;
+            --danger: #ff3c5f;
+            --success: #00ff88;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-light); min-height: 100vh; overflow-x: hidden; }
+
+        /* --- LOGIN PAGE --- */
+        .login-container { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .login-card { background: var(--bg-card); border: 1px solid var(--border-color); padding: 40px; border-radius: 12px; width: 100%; max-width: 450px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); text-align: center; }
+        .badge-icon { background: rgba(0,212,255,0.1); width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 50%; margin: 0 auto 20px; border: 1px solid var(--accent-cyan); color: var(--accent-cyan); font-size: 24px; }
+        .login-card h2 { margin-bottom: 5px; font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); }
+        .login-card h1 { font-size: 28px; margin-bottom: 30px; color: var(--text-light); font-weight: 700; letter-spacing: 0.5px; }
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); }
+        .input-group input { width: 100%; padding: 14px 16px; background: #070b14; border: 1px solid var(--border-color); border-radius: 6px; color: white; font-size: 15px; transition: 0.3s; }
+        .input-group input:focus { border-color: var(--accent-cyan); outline: none; box-shadow: 0 0 10px rgba(0,212,255,0.2); }
+        .btn-login { width: 100%; padding: 14px; background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan)); border: none; border-radius: 6px; color: white; font-weight: 600; font-size: 16px; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.3s; }
+        .btn-login:hover { opacity: 0.9; transform: translateY(-1px); }
+        .footer-text { margin-top: 30px; font-size: 11px; color: #4b5563; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- DASHBOARD SYSTEM --- */
+        #mainSystem { display: none; }
+        .layout { display: flex; min-height: 100vh; }
+        
+        /* Sidebar */
+        .sidebar { width: 280px; background: var(--bg-card); border-right: 1px solid var(--border-color); padding: 30px 20px; display: flex; flex-direction: column; }
+        .sidebar-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; padding-left: 10px; }
+        .sidebar-brand-icon { color: var(--accent-cyan); font-size: 22px; }
+        .sidebar-brand h2 { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+        .nav-item { padding: 14px 16px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 14px; font-weight: 500; color: var(--text-muted); transition: 0.2s; }
+        .nav-item:hover { background: rgba(255,255,255,0.03); color: var(--text-light); }
+        .nav-item.active { background: linear-gradient(90deg, rgba(0,114,255,0.15), rgba(0,212,255,0.05)); border-left: 4px solid var(--accent-cyan); color: var(--accent-cyan); padding-left: 12px; }
+        .sidebar-footer { margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border-color); }
+
+        /* Main Content Workspace */
+        .workspace { flex: 1; padding: 40px; overflow-y: auto; max-height: 100vh; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 35px; }
+        .header h1 { font-size: 28px; font-weight: 700; }
+        .user-profile { display: flex; align-items: center; gap: 12px; background: var(--bg-card); padding: 8px 16px; border-radius: 30px; border: 1px solid var(--border-color); font-size: 14px; }
+        .user-avatar { width: 28px; height: 28px; background: var(--accent-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; }
+
+        /* View Containers */
+        .view-panel { display: none; }
+        .view-panel.active { display: block; }
+
+        /* Cards and Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 35px; }
+        .stat-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; display: flex; justify-content: space-between; align-items: center; }
+        .stat-info h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 8px; }
+        .stat-info p { font-size: 32px; font-weight: 700; color: var(--text-light); }
+        .stat-icon { width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .icon-cyan { background: rgba(0,212,255,0.1); color: var(--accent-cyan); }
+        .icon-blue { background: rgba(0,114,255,0.1); color: var(--accent-blue); }
+        .icon-danger { background: rgba(255,60,95,0.1); color: var(--danger); }
+        .icon-success { background: rgba(0,255,136,0.1); color: var(--success); }
+
+        /* Dashboard Split Grid */
+        .dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+        .panel-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 24px; height: 100%; }
+        .panel-card h2 { font-size: 18px; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        
+        /* Activity Logs View */
+        .activity-timeline { display: flex; flex-direction: column; gap: 18px; }
+        .activity-item { display: flex; gap: 14px; position: relative; }
+        .activity-dot { width: 100%; max-width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+        .activity-details p { font-size: 14px; color: var(--text-light); font-weight: 400; }
+        .activity-details span { font-size: 12px; color: var(--text-muted); display: block; margin-top: 3px; }
+
+        /* Data Tables styling */
+        .table-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 15px; }
+        .search-box { background: var(--bg-card); border: 1px solid var(--border-color); padding: 12px 16px; border-radius: 8px; color: white; width: 300px; font-size: 14px; }
+        .search-box:focus { border-color: var(--accent-cyan); outline: none; }
+        .btn-add { padding: 12px 20px; background: var(--accent-blue); border: none; border-radius: 8px; color: white; font-weight: 600; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .btn-add:hover { background: #005ecf; }
+
+        .table-container { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; width: 100%; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+        th { background: #1f2937; padding: 16px 20px; font-weight: 600; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; color: var(--text-muted); }
+        td { padding: 16px 20px; border-bottom: 1px solid var(--border-color); color: var(--text-light); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: rgba(255,255,255,0.01); }
+
+        .btn-action { background: none; border: none; color: var(--accent-cyan); cursor: pointer; font-weight: 500; font-size: 14px; }
+        .btn-action:hover { text-decoration: underline; }
+
+        /* Badges */
+        .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; display: inline-block; }
+        .status-open { background: rgba(255,60,95,0.1); color: var(--danger); }
+        .status-closed { background: rgba(0,255,136,0.1); color: var(--success); }
+        .status-investigation { background: rgba(0,212,255,0.1); color: var(--accent-cyan); }
+
+        /* Modals and Overlays */
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 100; justify-content: center; align-items: center; padding: 20px; }
+        .modal-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
+        .modal-header { padding: 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h2 { font-size: 20px; font-weight: 600; }
+        .btn-close-modal { background: none; border: none; color: var(--text-muted); font-size: 22px; cursor: pointer; }
+        .modal-body { padding: 24px; }
+
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 25px; }
+        .form-group-full { grid-column: span 2; }
+        .form-group label { display: block; margin-bottom: 8px; font-size: 13px; color: var(--text-muted); }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px; background: #070b14; border: 1px solid var(--border-color); border-radius: 6px; color: white; font-size: 14px; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--accent-cyan); outline: none; }
+        .modal-footer { padding: 20px 24px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 12px; }
+        .btn-cancel { padding: 12px 20px; background: none; border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-muted); cursor: pointer; font-weight: 600; }
+        .btn-submit { padding: 12px 25px; background: var(--accent-cyan); border: none; border-radius: 6px; color: #0a0f1d; cursor: pointer; font-weight: 600; }
+
+        /* Detail Cards layout */
+        .info-list-item { display: flex; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 14px; }
+        .info-list-item:last-child { border-bottom: none; }
+        .info-label { width: 150px; color: var(--text-muted); font-weight: 500; flex-shrink: 0; }
+        .info-value { color: var(--text-light); }
+
+        /* Toast Container */
+        #toastContainer { position: fixed; bottom: 30px; right: 30px; z-index: 1000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { padding: 16px 24px; background: var(--bg-card); border-left: 4px solid var(--accent-cyan); border-radius: 4px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); font-size: 14px; font-weight: 500; min-width: 300px; display: flex; justify-content: space-between; align-items: center; animation: slideIn 0.3s ease; }
+        .toast.error { border-left-color: var(--danger); }
+        .toast-close { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 16px; margin-left: 15px; }
+
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .layout { flex-direction: column; }
+            .sidebar { width: 100%; min-height: auto; padding: 20px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group-full { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="badge-icon">⚖</div>
+            <h2>Law Enforcement Division</h2>
+            <h1>Criminal Record System</h1>
+            
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" id="username" placeholder="Enter username...">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter password...">
+            </div>
+            
+            <button class="btn-login" onclick="handleLogin()">
+                <span>► Access System</span>
+            </button>
+            <div class="footer-text">Authorized Personnel Only<br>Criminal Record Management System v1.0</div>
+        </div>
+    </div>
+
+    <div id="mainSystem">
+        <div class="layout">
+            
+            <div class="sidebar">
+                <div class="sidebar-brand">
+                    <span class="sidebar-brand-icon">🛡</span>
+                    <h2>CRMS Intelligence</h2>
+                </div>
+                <ul class="nav-list">
+                    <li class="nav-item active" onclick="switchView('dashboard', this)"><span>📊</span> Dashboard</li>
+                    <li class="nav-item" onclick="switchView('criminals', this)"><span>👥</span> Criminal Master-Registry</li>
+                    <li class="nav-item" onclick="switchView('cases', this)"><span>📂</span> Central Legal Cases</li>
+                    <li class="nav-item" onclick="switchView('crimes', this)"><span>💥</span> Crime Events Ledger</li>
+                    <li class="nav-item" onclick="switchView('officers', this)"><span>👮</span> Active Duty Officers</li>
+                    <li class="nav-item" onclick="switchView('jails', this)"><span>🏢</span> Correctional Facilities</li>
+                </ul>
+                <div class="sidebar-footer">
+                    <div class="nav-item" onclick="handleLogout()" style="color: var(--danger); margin-top: 20px;"><span>🚪</span> Terminal Sign-Out</div>
+                </div>
+            </div>
+
+            <div class="workspace">
+                <div class="header">
+                    <h1 id="viewTitle">Operational Command Dashboard</h1>
+                    <div class="user-profile">
+                        <div class="user-avatar">A</div>
+                        <span id="navUser">Agent Active</span>
+                    </div>
+                </div>
+
+                <div id="view-dashboard" class="view-panel active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-info"><h3 id="lblStat1">Total Criminals</h3><p id="cntCriminals">0</p></div>
+                            <div class="stat-icon icon-cyan">👥</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info"><h3 id="lblStat2">Active Cases</h3><p id="cntCases">0</p></div>
+                            <div class="stat-icon icon-blue">📂</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info"><h3 id="lblStat3">Incidents Recorded</h3><p id="cntCrimes">0</p></div>
+                            <div class="stat-icon icon-danger">💥</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info"><h3 id="lblStat4">Personnel Strength</h3><p id="cntOfficers">0</p></div>
+                            <div class="stat-icon icon-success">👮</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="panel-card">
+                            <h2><span>📋</span> Critical System Summary View</h2>
+                            <div class="table-container" style="border:none;">
+                                <table id="tblDashboardSummary">
+                                    <thead>
+                                        <tr>
+                                            <th>Case ID</th>
+                                            <th>Primary Offense</th>
+                                            <th>Status</th>
+                                            <th>Assigned Location</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="panel-card">
+                            <h2><span>🔔</span> Recent Activity Feed Logs</h2>
+                            <div class="activity-timeline" id="dashboardLogs"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-criminals" class="view-panel">
+                    <div class="table-controls">
+                        <input type="text" class="search-box" id="searchCriminals" placeholder="Search profile registries by CNIC or Name..." oninput="filterTable('criminals')">
+                        <button class="btn-add" onclick="openAddModal('criminals')"><span>＋</span> File New Profile Record</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="tblCriminals">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Legal Full Name</th>
+                                    <th>National CNIC Identifier</th>
+                                    <th>Gender</th>
+                                    <th>Date of Birth</th>
+                                    <th>System Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="view-cases" class="view-panel">
+                    <div class="table-controls">
+                        <input type="text" class="search-box" id="searchCases" placeholder="Filter legal case logs..." oninput="filterTable('cases')">
+                        <button class="btn-add" onclick="openAddModal('cases')"><span>＋</span> Formulate Criminal Case File</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="tblCases">
+                            <thead>
+                                <tr>
+                                    <th>Case Token ID</th>
+                                    <th>Filing Date Stamp</th>
+                                    <th>Jurisdiction Court</th>
+                                    <th>Status Flag</th>
+                                    <th>System Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="view-crimes" class="view-panel">
+                    <div class="table-controls">
+                        <input type="text" class="search-box" id="searchCrimes" placeholder="Query recorded crime types..." oninput="filterTable('crimes')">
+                        <button class="btn-add" onclick="openAddModal('crimes')"><span>＋</span> Document Incident Report</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="tblCrimes">
+                            <thead>
+                                <tr>
+                                    <th>Crime ID</th>
+                                    <th>Case ID</th>
+                                    <th>Classification Type</th>
+                                    <th>Occurrence Date</th>
+                                    <th>Geographic Location</th>
+                                    <th>System Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="view-officers" class="view-panel">
+                    <div class="table-controls">
+                        <input type="text" class="search-box" id="searchOfficers" placeholder="Query operational officers..." oninput="filterTable('officers')">
+                        <button class="btn-add" onclick="openAddModal('officers')"><span>＋</span> Enlist Incoming Officer</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="tblOfficers">
+                            <thead>
+                                <tr>
+                                    <th>Badge ID</th>
+                                    <th>Officer Full Name</th>
+                                    <th>Rank Designation</th>
+                                    <th>Stationed Command Assignment</th>
+                                    <th>System Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="view-jails" class="view-panel">
+                    <div class="table-controls">
+                        <input type="text" class="search-box" id="searchJails" placeholder="Query correction centers..." oninput="filterTable('jails')">
+                        <button class="btn-add" onclick="openAddModal('jails')"><span>＋</span> Propose New Detention Center</button>
+                    </div>
+                    <div class="table-container">
+                        <table id="tblJails">
+                            <thead>
+                                <tr>
+                                    <th>Facility Code</th>
+                                    <th>Facility Name Location</th>
+                                    <th>Total Detainee Capacity</th>
+                                    <th>System Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="detailOverlay" class="overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="detailTitle">Deep Analysis Registry View</h2>
+                <button class="btn-close-modal" onclick="closeDetail()">×</button>
+            </div>
+            <div class="modal-body" id="detailContent"></div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeDetail()">Dismiss Inspection Portal</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer"></div>
+
+    <script>
+        // Reactive Memory Cache (Asli SQL Server Data Isme Load Hoga)
+        const db = {
+            criminals: [],
+            cases: [],
+            crimes: [],
+            officers: [],
+            witnesses: [],
+            victims: [],
+            jails: [],
+            punishments: [],
+            criminal_case: [],
+            officer_case: [],
+            recentActivity: []
+        };
+
+        // UI Toast Engine Display Function
+        function showToast(msg, type = "success") {
+            const container = document.getElementById('toastContainer');
+            const element = document.createElement('div');
+            element.className = `toast ${type === 'error' ? 'error' : ''}`;
+            element.innerHTML = `<span>${msg}</span><button class="toast-close" onclick="this.parentElement.remove()">×</button>`;
+            container.appendChild(element);
+            setTimeout(() => { if(element) element.remove(); }, 5000);
+        }
+
+        // Security Core Verification Matrix Authentication Protocol Gateway
+        function handleLogin() {
+            const u = document.getElementById('username').value.trim();
+            const p = document.getElementById('password').value.trim();
+            if(u === "admin" && p === "admin") {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('mainSystem').style.display = 'block';
+                showToast("System Session initialized as Security Officer.");
+            } else {
+                showToast("Access Denied: Invalid Security Passphrase Credentials.", "error");
+            }
+        }
+
+        function handleLogout() {
+            document.getElementById('mainSystem').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+            showToast("Secure console terminal session disconnected.");
+        }
+
+        // View Context Router Controller
+        function switchView(target, element) {
+            document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(`view-${target}`).classList.add('active');
+            if(element) element.classList.add('active');
+            
+            const titles = { dashboard: "Operational Command Dashboard", criminals: "Criminal Master-Registry", cases: "Central Legal Cases", crimes: "Crime Events Ledger", officers: "Active Duty Officers", jails: "Correctional Facilities" };
+            document.getElementById('viewTitle').innerText = titles[target] || "System Core";
+        }
+
+        // ═══ MASTER ENGINE INITIALIZATION CONNECTED TO LIVE NODE.JS SERVER ═══
+        async function init() {
+            try {
+                // Node.js API se saara data real-time fetch karna
+                const [
+                    criminalsRes, casesRes, crimesRes, officersRes, 
+                    witnessesRes, victimsRes, jailsRes, punishmentsRes,
+                    crimCaseRes, offCaseRes, logsRes
+                ] = await Promise.all([
+                    fetch('http://localhost:3000/api/criminals').then(r => r.json()),
+                    fetch('http://localhost:3000/api/cases').then(r => r.json()),
+                    fetch('http://localhost:3000/api/crimes').then(r => r.json()),
+                    fetch('http://localhost:3000/api/officers').then(r => r.json()),
+                    fetch('http://localhost:3000/api/witnesses').then(r => r.json()),
+                    fetch('http://localhost:3000/api/victims').then(r => r.json()),
+                    fetch('http://localhost:3000/api/jails').then(r => r.json()),
+                    fetch('http://localhost:3000/api/punishments').then(r => r.json()),
+                    fetch('http://localhost:3000/api/criminal_case').then(r => r.json()),
+                    fetch('http://localhost:3000/api/officer_case').then(r => r.json()),
+                    fetch('http://localhost:3000/api/activityLog').then(r => r.json())
+                ]);
+
+                // Local cache ko asli database records se fill karna
+                db.criminals = criminalsRes;
+                db.cases = casesRes;
+                db.crimes = crimesRes;
+                db.officers = officersRes;
+                db.witnesses = witnessesRes;
+                db.victims = victimsRes;
+                db.jails = jailsRes;
+                db.punishments = punishmentsRes;
+                db.criminal_case = crimCaseRes;
+                db.officer_case = offCaseRes;
+                db.recentActivity = logsRes;
+
+                // Tables aur data interface render karna
+                renderAll();
+                initDashboard();
+                showToast("SQL Server se live data completely load ho gaya hai!");
+
+            } catch (error) {
+                console.error("Database connection failed:", error);
+                showToast("Backend server (Port 3000) se connection nahi ho saka.", "error");
+            }
+        }
+        window.onload = init;
+
+        // Core Aggregate Pipeline Aggregator Data Metrics Engine
+        function initDashboard() {
+            document.getElementById('cntCriminals').innerText = db.criminals.length;
+            document.getElementById('cntCases').innerText = db.cases.filter(c => c.status !== 'Closed').length;
+            document.getElementById('cntCrimes').innerText = db.crimes.length;
+            document.getElementById('cntOfficers').innerText = db.officers.length;
+
+            // Logs Timeline render engine
+            const list = document.getElementById('dashboardLogs');
+            list.innerHTML = "";
+            db.recentActivity.forEach(log => {
+                list.innerHTML += `<div class="activity-item">
+                    <div class="activity-dot" style="background:${log.color || 'var(--accent-cyan)'}"></div>
+                    <div class="activity-details"><p>${log.text}</p><span>⏱ ${log.time}</span></div>
+                </div>`;
+            });
+
+            // Summary Table Engine
+            const body = document.querySelector('#tblDashboardSummary tbody');
+            body.innerHTML = "";
+            db.cases.slice(0, 5).forEach(c => {
+                const crime = db.crimes.find(cr => cr.case_id === c.id) || { type: "N/A", location: "Unspecified" };
+                const badgeClass = c.status === 'Open' ? 'status-open' : c.status === 'Closed' ? 'status-closed' : 'status-investigation';
+                body.innerHTML += `<tr>
+                    <td>#CASE-0${c.id}</td>
+                    <td><b>${crime.type}</b></td>
+                    <td><span class="status-badge ${badgeClass}">${c.status}</span></td>
+                    <td>${crime.location}</td>
+                </tr>`;
+            });
+        }
+
+        // Tabular Virtual Matrix Generation Engines
+        function renderAll() {
+            renderCriminals(db.criminals);
+            renderCases(db.cases);
+            renderCrimes(db.crimes);
+            renderOfficers(db.officers);
+            renderJails(db.jails);
+        }
+
+        function renderCriminals(data) {
+            const b = document.querySelector('#tblCriminals tbody'); b.innerHTML = "";
+            data.forEach(c => {
+                b.innerHTML += `<tr><td>CRM-${c.id}</td><td><b>${c.name}</b></td><td>${c.cnic}</td><td>${c.gender}</td><td>${c.dob.split('T')[0]}</td>
+                <td><button class="btn-action" onclick="inspectItem('criminals', ${c.id})">Inspect Profile</button></td></tr>`;
+            });
+        }
+
+        function renderCases(data) {
+            const b = document.querySelector('#tblCases tbody'); b.innerHTML = "";
+            data.forEach(c => {
+                const cls = c.status === 'Open' ? 'status-open' : c.status === 'Closed' ? 'status-closed' : 'status-investigation';
+                b.innerHTML += `<tr><td>CASE-0${c.id}</td><td>${c.filing_date.split('T')[0]}</td><td>${c.court}</td><td><span class="status-badge ${cls}">${c.status}</span></td>
+                <td><button class="btn-action" onclick="inspectItem('cases', ${c.id})">Analyze Dossier</button></td></tr>`;
+            });
+        }
+
+        function renderCrimes(data) {
+            const b = document.querySelector('#tblCrimes tbody'); b.innerHTML = "";
+            data.forEach(c => {
+                b.innerHTML += `<tr><td>CRM-EV-${c.id}</td><td>#CASE-0${c.case_id}</td><td><b>${c.type}</b></td><td>${c.date.split('T')[0]}</td><td>${c.location}</td>
+                <td><button class="btn-action" onclick="inspectItem('crimes', ${c.id})">View Analysis</button></td></tr>`;
+            });
+        }
+
+        function renderOfficers(data) {
+            const b = document.querySelector('#tblOfficers tbody'); b.innerHTML = "";
+            data.forEach(o => {
+                b.innerHTML += `<tr><td>BADGE-${o.id}</td><td><b>${o.name}</b></td><td>${o.rank}</td><td>${o.station}</td>
+                <td><button class="btn-action" onclick="inspectItem('officers', ${o.id})">View File</button></td></tr>`;
+            });
+        }
+
+        function renderJails(data) {
+            const b = document.querySelector('#tblJails tbody'); b.innerHTML = "";
+            data.forEach(j => {
+                b.innerHTML += `<tr><td>JAIL-${j.id}</td><td><b>${j.name}</b>, ${j.location}</td><td>${j.capacity} Active Cells</td>
+                <td><button class="btn-action" onclick="inspectItem('jails', ${j.id})">Inspect Facility</button></td></tr>`;
+            });
+        }
+
+        // Client Side Deep Query Entity Relationship Mapping Inspector Engine
+        function inspectItem(type, id) {
+            const overlay = document.getElementById('detailOverlay');
+            const title = document.getElementById('detailTitle');
+            const content = document.getElementById('detailContent');
+            content.innerHTML = "";
+            
+            if(type === 'criminals') {
+                const item = db.criminals.find(x => x.id === id);
+                title.innerText = `Criminal Dossier: ${item.name}`;
+                const linkedCases = db.criminal_case.filter(lc => lc.criminal_id === id).map(lc => `#CASE-0${lc.case_id}`).join(', ') || "No active case associations.";
+                content.innerHTML = `
+                    <div class="info-list-item"><div class="info-label">Full Name:</div><div class="info-value"><b>${item.name}</b></div></div>
+                    <div class="info-list-item"><div class="info-label">CNIC Identification:</div><div class="info-value">${item.cnic}</div></div>
+                    <div class="info-list-item"><div class="info-label">Gender / DOB:</div><div class="info-value">${item.gender} (Born: ${item.dob.split('T')[0]})</div></div>
+                    <div class="info-list-item"><div class="info-label">Primary Address:</div><div class="info-value">${item.address || 'N/A'}</div></div>
+                    <div class="info-list-item"><div class="info-label">Phone Contact:</div><div class="info-value">${item.phone || 'N/A'}</div></div>
+                    <div class="info-list-item"><div class="info-label">Associated Cases:</div><div class="info-value" style="color:var(--accent-cyan)"><b>${linkedCases}</b></div></div>`;
+            }
+            else if(type === 'cases') {
+                const item = db.cases.find(x => x.id === id);
+                title.innerText = `Legal Dossier Analysis: #CASE-0${item.id}`;
+                const crime = db.crimes.find(c => c.case_id === id) || { type: 'N/A', location: 'N/A', date: 'N/A', description: 'N/A' };
+                const victim = db.victims.find(v => v.case_id === id) || { name: 'Unknown / Not Filed' };
+                const witness = db.witnesses.find(w => w.case_id === id) || { name: 'None Registered', statement: 'N/A' };
+                const punishment = db.punishments.find(p => p.case_id === id);
+                let sentenceInfo = "No Sentencing Filed Yet.";
+                if(punishment) {
+                    const jail = db.jails.find(j => j.id === punishment.jail_id) || { name: 'External Custody' };
+                    sentenceInfo = `${punishment.years} Years Incarceration at [${jail.name}]. Fine Imposed: PKR ${punishment.fine || 0}`;
+                }
+                content.innerHTML = `
+                    <div class="info-list-item"><div class="info-label">Case Status:</div><div class="info-value"><b style="color:var(--accent-cyan)">${item.status}</b> (Filed: ${item.filing_date.split('T')[0]})</div></div>
+                    <div class="info-list-item"><div class="info-label">Court Venue:</div><div class="info-value">${item.court}</div></div>
+                    <div class="info-list-item"><div class="info-label">Crime Violation:</div><div class="info-value"><b>${crime.type}</b> (${crime.location})</div></div>
+                    <div class="info-list-item"><div class="info-label">Incident Narrative:</div><div class="info-value">${crime.description || 'N/A'}</div></div>
+                    <div class="info-list-item"><div class="info-label">Filing Victim:</div><div class="info-value">${victim.name}</div></div>
+                    <div class="info-list-item"><div class="info-label">Witness Statement:</div><div class="info-value">"${witness.statement}" - <i>Filed by ${witness.name}</i></div></div>
+                    <div class="info-list-item"><div class="info-label">Judicial Verdict:</div><div class="info-value" style="color:var(--success)"><b>${sentenceInfo}</b></div></div>`;
+            }
+            else if(type === 'crimes') {
+                const item = db.crimes.find(x => x.id === id);
+                title.innerText = `Incident Event Log Analysis`;
+                content.innerHTML = `
+                    <div class="info-list-item"><div class="info-label">Crime Classification:</div><div class="info-value"><b>${item.type}</b></div></div>
+                    <div class="info-list-item"><div class="info-label">Case Connection:</div><div class="info-value">#CASE-0${item.case_id}</div></div>
+                    <div class="info-list-item"><div class="info-label">Date & Venue:</div><div class="info-value">${item.date.split('T')[0]} at ${item.location}</div></div>
+                    <div class="info-list-item"><div class="info-label">Detailed Notes:</div><div class="info-value">${item.description || 'No supplementary data logged.'}</div></div>`;
+            }
+            else if(type === 'officers') {
+                const item = db.officers.find(x => x.id === id);
+                title.innerText = `Active Duty Officer Dossier`;
+                const linkedCases = db.officer_case.filter(oc => oc.officer_id === id).map(oc => `#CASE-0${oc.case_id}`).join(', ') || "No active investigations allocated.";
+                content.innerHTML = `
+                    <div class="info-list-item"><div class="info-label">Officer Identity:</div><div class="info-value"><b>${item.name}</b></div></div>
+                    <div class="info-list-item"><div class="info-label">Rank Designation:</div><div class="info-value">${item.rank}</div></div>
+                    <div class="info-list-item"><div class="info-label">Command Station:</div><div class="info-value">${item.station}</div></div>
+                    <div class="info-list-item"><div class="info-label">Emergency Phone:</div><div class="info-value">${item.phone || 'N/A'}</div></div>
+                    <div class="info-list-item"><div class="info-label">Active Assignments:</div><div class="info-value" style="color:var(--accent-blue)"><b>${linkedCases}</b></div></div>`;
+            }
+            else if(type === 'jails') {
+                const item = db.jails.find(x => x.id === id);
+                title.innerText = `Correctional Facility Audit Profile`;
+                const activeInmates = db.punishments.filter(p => p.jail_id === id).length;
+                content.innerHTML = `
+                    <div class="info-list-item"><div class="info-label">Facility Nomenclature:</div><div class="info-value"><b>${item.name}</b></div></div>
+                    <div class="info-list-item"><div class="info-label">Geographic Location:</div><div class="info-value">${item.location}</div></div>
+                    <div class="info-list-item"><div class="info-label">Structural Capacity:</div><div class="info-value">${item.capacity} Maximum Security Cells</div></div>
+                    <div class="info-list-item"><div class="info-label">Active Incarcerations:</div><div class="info-value" style="color:var(--danger)"><b>${activeInmates} Active Convicts Interned</b></div></div>`;
+            }
+            overlay.style.display = "flex";
+        }
+
+        function closeDetail() { document.getElementById('detailOverlay').style.display = "none"; }
+
+        // Local Searching Filtering Matrix Engine Logic
+        function filterTable(type) {
+            const query = document.getElementById(`search${type.charAt(0).toUpperCase() + type.slice(1)}`).value.toLowerCase();
+            if(type === 'criminals') {
+                const res = db.criminals.filter(x => x.name.toLowerCase().includes(query) || x.cnic.toLowerCase().includes(query));
+                renderCriminals(res);
+            } else if(type === 'cases') {
+                const res = db.cases.filter(x => x.court.toLowerCase().includes(query) || x.status.toLowerCase().includes(query) || ('case-0' + x.id).includes(query));
+                renderCases(res);
+            } else if(type === 'crimes') {
+                const res = db.crimes.filter(x => x.type.toLowerCase().includes(query) || x.location.toLowerCase().includes(query));
+                renderCrimes(res);
+            } else if(type === 'officers') {
+                const res = db.officers.filter(x => x.name.toLowerCase().includes(query) || x.rank.toLowerCase().includes(query) || x.station.toLowerCase().includes(query));
+                renderOfficers(res);
+            } else if(type === 'jails') {
+                const res = db.jails.filter(x => x.name.toLowerCase().includes(query) || x.location.toLowerCase().includes(query));
+                renderJails(res);
+            }
+        }
+
+        function openAddModal() { showToast("Structural API Insert Procedures require manual SQL transactional queries.", "error"); }
+    </script>
+</body>
+</html>
